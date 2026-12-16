@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#shellcheck disable=2034, 2086
+# shellcheck disable=2034, 2086
 
 NC='\033[0m'
 # Regular Colors
@@ -53,31 +53,39 @@ if [[ $(basename "$curpath") != "game" || $(echo $curpath | grep -ic 'rogue') -l
 fi
 
 if [ ! -n "$(command -v perl)" ]; then
-    echo -e "$BRed\n\nPerl was not found. This script requires perl.$NC"
+    echo -e "$BRed\nPerl was not found. This script requires perl.$NC"
     return
 fi
 
 if [[ ! -f ./screens.rpy ]]; then
-    echo -e "${BRed}\n\nFiles to be patched not found. Try extracting archive.rpa$NC"
+    echo -e "${BRed}\nFiles to be patched not found. Extracting archive.rpa...$NC"
     if [ -n "$(command -v rpatool)" ]; then
-        echo -e "$BRed\n\nExtracting archive.rpa$NC"
+        echo -e "$BRed\nExtracting archive.rpa...$NC"
         rpatool -x archive.rpa
         wait
         rm archive.rpa
+    elif [ -n "$(command -v unrpa)" ]; then
+        echo -e "$BRed\nExtracting archive.rpa...$NC"
+        unrpa archive.rpa
+        wait
+        rm archive.rpa
+    else
+        echo "rpatool or unrpa is missing."
+        exit 1
     fi
 fi
 
 #============= Patch check =========
-echo -e "$BGreen\n\nChecking if modification has already been done...$NC"
+echo -e "$BGreen\nChecking if modification has already been done...$NC"
   
 for file in ./*.orig; do
     if [ -f "$file" ]; then
-        echo -e "${BRed}\n\nBackup files found. This probably means it was already patched. No need to further action. Exitting...$NC"
+        echo -e "${BRed}\nBackup files found. This probably means it was already patched. No need to further action. Exitting...$NC"
         return
     fi
 done
 
-echo -e "$BGreen\n\nNo backup's found. Safe to progress...$NC"
+echo -e "$BGreen\nNo backup's found. Safe to progress...$NC"
 
 #============= Custom Sprites patch ==========
 if [[ -f $assetpath ]]; then
@@ -132,5 +140,5 @@ echo -e "${BGreen}\n\nscreens.rpy patched$NC"
 
 IFS=$bkupIFS
 echo -e "${BGreen}\n\n$line"
-echo -e "${BGreen}\n\nDONE!$NC"
+echo -e "${BGreen}\nDONE!$NC"
 exit 0
